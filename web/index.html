@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kagune · Voice changer</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<script src="ui.js" defer></script></head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><img src="mark.svg" alt="">Kagune<span lang="ja">赫子</span></div>
+  <nav><button id="liveTab" class="selected"><i data-i="mic"></i>Live voice</button><button id="fileTab"><i data-i="file"></i>Audio file</button></nav>
+  <div class="right"><div class="gpu"><i data-i="gpu"></i><span id="gpu">Checking GPU</span></div><button class="icon" id="help" title="Audio setup" aria-label="Audio setup"><i data-i="help"></i></button></div>
+</div></header>
+<main class="wrap">
+  <aside class="panel">
+    <div class="row"><h2>Voice library</h2><span class="num" id="count">0</span></div>
+    <button id="import" class="outline"><i data-i="plus"></i>Import voice</button>
+    <label class="search"><i data-i="search"></i><input id="search" type="search" placeholder="Search voices" aria-label="Search voices"></label>
+    <div id="library"></div>
+    <div class="local"><i data-i="lock"></i>Processed on this PC</div>
+  </aside>
+  <div class="main">
+    <section id="hero" class="panel">
+      <canvas id="art" aria-hidden="true"></canvas>
+      <div class="description">
+        <div class="eyebrow"><span id="light"></span><span id="status">Standby</span></div>
+        <h1 id="voice">Anteiku</h1><div id="meta"></div>
+      </div>
+      <button id="remove" hidden class="icon" title="Remove from library" aria-label="Remove from library"><i data-i="trash"></i></button>
+      <div class="readout"><span>Processing <b id="speed">— ms</b></span><span id="dropWrap">Dropouts <b id="drops">—</b></span></div>
+    </section>
+    <div class="columns">
+      <section class="panel box">
+        <div class="row"><h2><i data-i="tune"></i>Voice settings</h2><button id="reset" class="link"><i data-i="reset"></i>Reset</button></div>
+        <div id="sliders"></div>
+        <label id="speakerRow" class="field" hidden>Speaker<select id="speaker"></select></label>
+      </section>
+      <section class="panel box" id="routing">
+        <div class="row"><h2><i data-i="route"></i>Audio routing</h2><button id="guide" class="link">Setup guide<i data-i="arrow"></i></button></div>
+        <label class="field">Microphone<select id="input"></select></label>
+        <div class="meter"><div id="micLevel"></div></div>
+        <label class="field">Output device<select id="output"></select></label>
+        <div class="meter"><div id="outLevel"></div></div>
+        <div class="row buffer"><label for="ms" title="Short blocks reduce delay. Increase this if audio breaks up.">Block size</label>
+        <select id="ms"><option>40 ms</option><option selected>60 ms</option><option>80 ms</option><option>120 ms</option><option>160 ms</option><option>240 ms</option><option>320 ms</option></select></div>
+      </section>
+      <section class="panel box" id="files" hidden>
+        <h2><i data-i="file"></i>Audio file</h2>
+        <label class="drop" id="audioDrop"><input type="file" id="audio" accept=".mp3,.wav,.flac,.ogg"><i data-i="upload"></i><b id="audioName">Choose or drop a clip</b><small>WAV, MP3, FLAC or OGG · Up to 3 min</small></label>
+        <div id="preview" hidden><div class="row">Converted audio<a id="save" download="converted.wav">Save WAV</a></div><audio controls id="player"></audio></div>
+      </section>
+    </div>
+    <div class="panel strip">
+      <div class="hint"><i data-i="phones"></i><span id="hint">Use headphones to prevent feedback.</span></div>
+      <button class="primary" id="go" disabled><i data-i="play"></i>Start conversion</button>
+    </div>
+  </div>
+</main>
+<div id="notice" role="alert" hidden></div>
+<dialog id="importDialog">
+<div class="row"><h2>Import a voice</h2><button class="icon close" aria-label="Close"><i data-i="x"></i></button></div>
+<p>Use a trusted RVC v1 or v2 export. You can drop both files here together.</p>
+<label class="drop" id="modelDrop"><input type="file" id="model" accept=".pth,.index" multiple><i data-i="upload"></i><b id="modelName">Choose a voice model</b><small>.pth · Up to 400 MB</small></label>
+<label class="field">Voice name<input type="text" id="name" placeholder="My voice" maxlength="64"></label>
+<label class="outline index"><input type="file" id="index" accept=".index"><i data-i="plus"></i><span id="indexName">Add matching .index (optional)</span></label>
+<button id="clearIndex" class="link" hidden>Clear index</button>
+<p id="importError" role="alert"></p>
+<button class="primary" id="add">Add to library</button></dialog>
+<dialog id="guideDialog"><div class="row"><h2>Audio setup</h2><button class="icon close" aria-label="Close"><i data-i="x"></i></button></div>
+<h3>Listen to yourself</h3><p>Select your microphone and headphones. Pick a voice and start conversion. Try 60 ms for everyday use, 40 ms for lower delay, or 80–120 ms if you hear glitches while gaming.</p>
+<h3>Use a chat or game microphone</h3><p>Send the output to <strong>CABLE Input</strong> or <strong>VB-Cable (WDM-KS)</strong>. In your chat app, choose <strong>CABLE Output</strong> as the microphone. Keep the chat app’s speakers set to your headphones.</p>
+<p>If CABLE Output is missing, check that the VB-Cable playback and recording endpoints are enabled in Windows Sound. Restart Kagune after device changes.</p>
+<h3>Custom models</h3><p>Import the exported .pth voice and optionally its matching added_*.index. The index mixes in features from training audio. Pitch uses semitones. A dry mix of 0% converted audio passes your original voice through.</p>
+</dialog>
+</body></html>
