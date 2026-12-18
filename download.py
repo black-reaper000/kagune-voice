@@ -1,10 +1,12 @@
 """Install the shared RVC networks. Verify downloads before opening checkpoints."""
 import hashlib
+import os
 from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parent
-ASSETS = ROOT / "assets"
+DATA = Path(os.environ.get("KAGUNE_HOME", ROOT))
+ASSETS = DATA / "assets"
 FILES = {
     "hubert_base.pt": "f54b40fd2802423a5643779c4861af1e9ee9c1564dc9d32f54f20b5ffba7db96",
     "rmvpe.pt": "6d62215f4306e3ca278246188607209f09af3dc77ed4232efdd069798c4ec193",

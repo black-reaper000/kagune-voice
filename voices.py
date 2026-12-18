@@ -7,11 +7,11 @@ import numpy as np
 import torch
 from scipy.signal import firwin, resample_poly
 
-from download import ASSETS, ROOT
+from download import ASSETS, DATA
 from networks import Content, Pitch, DEVICE, DTYPE
 from vendor import models
 
-LIBRARY = ROOT / "voices"
+LIBRARY = DATA / "voices"
 LIBRARY.mkdir(exist_ok=True)
 torch.set_num_threads(3)
 torch.backends.cuda.matmul.allow_tf32 = True

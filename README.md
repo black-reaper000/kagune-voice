@@ -4,7 +4,17 @@
 
 A Tokyo Ghoul-inspired voice changer for Windows. Convert speech in real time with an NVIDIA GPU, import RVC voices, or turn an audio clip into a 48 kHz WAV. Audio processing runs on your PC.
 
-## Install
+## [Download Kagune.exe for Windows](https://github.com/black-reaper000/kagune-voice/releases/latest/download/Kagune.exe)
+
+1. Save **Kagune.exe** and double-click it on 64-bit Windows 10 or 11. The executable includes its own Python runtime. You don't need to install Python, pip or the CUDA toolkit.
+2. Stay online during the first launch. Kagune detects your GPU, downloads the engine and three models, and checks their SHA-256 hashes. Allow about **3.4 GB of downloads and 10 GB free space** for NVIDIA CUDA, or **620 MB of downloads and 2 GB free** for CPU. Reopen Kagune to retry interrupted setup.
+3. Once the window opens, check the device in the header. Use a current NVIDIA driver for GPU acceleration. CPU mode can be too slow for live conversion. To force it, run `Kagune.exe --cpu` after the previous session exits.
+
+Kagune reuses the downloaded files offline. It stores the runtime, models, log and imported voices in `%LOCALAPPDATA%\Kagune`. Keep the executable wherever you like. If you previously ran the source edition, close it and wait for its local service to exit before launching the EXE. The two editions have separate voice libraries.
+
+The executable is unsigned. The [release page](https://github.com/black-reaper000/kagune-voice/releases/latest) includes `SHA256SUMS.txt` for comparison with `Get-FileHash .\Kagune.exe` in PowerShell.
+
+## Run from source
 
 1. Install 64-bit **Python 3.11** with the Windows Python launcher and an NVIDIA driver compatible with CUDA 12.8.
 2. [Download the source ZIP](https://github.com/black-reaper000/kagune-voice/archive/refs/heads/main.zip) and extract it into a writable folder, or clone this repository.
@@ -44,10 +54,17 @@ Use **Import voice** and select an exported RVC v1 or v2 .pth, optionally with a
 
 ## Troubleshooting
 
-- Run `Setup.cmd` to repair dependencies and verify the shared model files against their SHA-256 checksums.
+- For the EXE, check `%LOCALAPPDATA%\Kagune\kagune.log`. If the engine reports missing Microsoft runtime DLLs, install Microsoft's [Visual C++ x64 Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe) and reopen Kagune.
+- For the source edition, run `Setup.cmd` to repair dependencies and verify the shared model files against their SHA-256 checksums.
 - For a diagnostic console, run `.venv\Scripts\python.exe app.py` from the project directory. The desktop launcher writes errors to `kagune.log`.
 - The interface uses `127.0.0.1:17861`. Closing the window stops live conversion. The local service exits after about 100 seconds without a connected interface.
 - Run `.venv\Scripts\python.exe -m unittest -v test_kagune` after setup to test conversion, indexing, resampling, echo suppression and playback recovery without opening a microphone.
+
+## Build the Windows executable
+
+From a Windows checkout with Python 3.11, run `py -3.11 packaging\windows\build.py`. The build uses the Windows .NET Framework compiler and downloads a checksum-pinned CPython embeddable distribution. It bundles only the listed source files, interface, licenses and interpreter. The outputs are `dist\Kagune.exe` and `dist\SHA256SUMS.txt`.
+
+Run `Start-Process .\dist\Kagune.exe -ArgumentList '--self-test' -Wait -PassThru` in PowerShell to test a synthetic clip through the packaged engine without opening a microphone. Add `'--cpu'` as a second argument to test the CPU package. Check the exit code and the logs in `%LOCALAPPDATA%\Kagune`.
 
 ## Credits
 

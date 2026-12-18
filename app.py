@@ -175,7 +175,7 @@ def launch():
         webbrowser.open(URL)
 
 
-def watchdog():
+def watchdog(server):
     while True:
         time.sleep(5)
         if time.monotonic()-last_seen > 100 and not engine.busy:
@@ -184,7 +184,9 @@ def watchdog():
             break
 
 
-if __name__ == "__main__":
+def main(ready=None):
+    global last_seen
+    last_seen = time.monotonic()
     try:
         server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     except OSError as e:
@@ -192,16 +194,25 @@ if __name__ == "__main__":
             raise
         import urllib.request
         with urllib.request.urlopen(URL+"/state", timeout=2) as response:
-            if "live" in json.load(response):
-                launch()
+            if "live" not in json.load(response):
+                raise RuntimeError("Another application is using port 17861.")
+            launch()
+            if ready:
+                ready()
         sys.exit()
     if "--server" not in sys.argv:
         if "--resume" not in sys.argv:
             launch()
-        threading.Thread(target=watchdog, daemon=True).start()
+        threading.Thread(target=watchdog, args=(server,), daemon=True).start()
     try:
+        if ready:
+            ready()
         print(URL, flush=True)
         server.serve_forever()
     finally:
         engine.stop()
         server.server_close()
+
+
+if __name__ == "__main__":
+    main()
